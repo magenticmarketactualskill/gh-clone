@@ -1,0 +1,26 @@
+# gh-clone configuration file
+# Copy this to ~/.gh-clone/config.yml or ./.gh-clone/config.yml
+
+# Default branch/ref to use when not specified
+default_ref: main
+
+# Target directory for clones (relative to current directory or absolute path)
+target_dir: .
+
+# Archive format preference (tar.gz or zip)
+format: tar.gz
+
+# Non-GitHub repository provider configurations
+providers:
+  gitlab:
+    base_url: https://gitlab.com
+    archive_template: "{base_url}/{owner}/{repo}/-/archive/{ref}/{repo}-{ref}.tar.gz"
+  
+  bitbucket:
+    base_url: https://bitbucket.org
+    archive_template: "{base_url}/{owner}/{repo}/get/{ref}.tar.gz"
+  
+  # Example custom provider (Gitea)
+  # my-gitea:
+  #   base_url: https://git.example.com
+  #   archive_template: "{base_url}/{owner}/{repo}/archive/{ref}.tar.gz"

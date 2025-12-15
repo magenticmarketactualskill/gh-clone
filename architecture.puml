@@ -1,0 +1,91 @@
+@startuml
+title gh-clone Architecture
+
+package "CLI Layer" {
+  class CLI {
+    +clone(repository)
+    +init()
+    +config()
+    +version()
+  }
+}
+
+package "Configuration" {
+  class Config {
+    -config: Hash
+    +initialize()
+    +get(key): Any
+    +provider(name): Hash
+    +init_config(path)
+    +show_config()
+  }
+}
+
+package "Detection" {
+  class Detector {
+    -url: String
+    -type: Symbol
+    -owner: String
+    -repo: String
+    -host: String
+    +initialize(url)
+    +github?(): Boolean
+    +gitlab?(): Boolean
+    +bitbucket?(): Boolean
+    +custom?(): Boolean
+    +repo_info(): Hash
+  }
+}
+
+package "Handlers" {
+  class GitHubHandler {
+    -owner: String
+    -repo: String
+    -ref: String
+    -config: Config
+    +initialize(owner, repo, ref, config)
+    +clone(): String
+    -check_gh_cli()
+    -download_archive(): String
+  }
+  
+  class GenericHandler {
+    -owner: String
+    -repo: String
+    -ref: String
+    -host: String
+    -provider_name: String
+    -config: Config
+    +initialize(owner, repo, ref, host, provider_name, config)
+    +clone(): String
+    -download_archive(): String
+    -build_archive_url(): String
+    -download_file(url, destination)
+  }
+}
+
+package "Extraction" {
+  class Extractor {
+    -archive_path: String
+    -target_dir: String
+    -repo_name: String
+    +initialize(archive_path, target_dir, repo_name)
+    +extract(): String
+    -extract_zip()
+    -extract_tar_gz()
+    -move_extracted_content(temp_dir)
+  }
+}
+
+CLI --> Config : uses
+CLI --> Detector : uses
+CLI --> GitHubHandler : creates
+CLI --> GenericHandler : creates
+
+GitHubHandler --> Config : uses
+GitHubHandler --> Extractor : uses
+
+GenericHandler --> Config : uses
+GenericHandler --> Extractor : uses
+
+@enduml
